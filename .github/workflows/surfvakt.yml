@@ -1,0 +1,62 @@
+name: Surfvakt
+
+on:
+  schedule:
+    - cron: "23 */3 * * *"   # var tredje timme (UTC)
+  workflow_dispatch:
+    inputs:
+      testmejl:
+        description: "Skicka bara ett testlarm"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+  issues: write
+
+concurrency:
+  group: surfvakt
+  cancel-in-progress: false
+
+jobs:
+  prognos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      LARM: github                      # GitHub mejlar larmen till projektets ägare
+      GITHUB_TOKEN: ${{ github.token }} # skapas automatiskt för varje körning
+    steps:
+      - uses: actions/checkout@v5
+      - name: Skicka testlarm
+        if: ${{ inputs.testmejl }}
+        run: python3 surfvakt.py --testmejl
+      - name: Vänta en slumpad stund så att vädertjänsterna inte får alla frågor samtidigt
+        if: ${{ github.event_name == 'schedule' }}
+        run: sleep $((RANDOM % 180))
+      - name: Hämta prognos, mejla och bygg karta
+        if: ${{ !inputs.testmejl }}
+        run: python3 surfvakt.py
+      - name: Kom ihåg vad som redan har mejlats
+        if: ${{ !inputs.testmejl }}
+        run: |
+          git config user.name "surfvakt"
+          git config user.email "surfvakt@users.noreply.github.com"
+          git add larmade.json
+          git diff --cached --quiet || (git commit -m "Uppdatera larmade surffönster" && git pull --rebase && git push)
+      - uses: actions/upload-pages-artifact@v4
+        if: ${{ !cancelled() && !inputs.testmejl && hashFiles('site/index.html') != '' }}
+        with:
+          path: site
+
+  karta:
+    needs: prognos
+    if: ${{ !cancelled() && !inputs.testmejl }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4

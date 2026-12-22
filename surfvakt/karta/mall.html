@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Surfvakt Skåne</title>
+<meta name="claude:search" content="Karta över surfställen i Skåne med vind och vågor timme för timme två dygn framåt. Man drar i tidsreglaget och ser var det går att vågsurfa, vilka krav varje ställe har och vilka som är uppfyllda. Mörk petrolblå havskarta med gula och röda markeringar. Surfprognos, surf forecast.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1f24);--ink:light-dark(#10292f,#e6f0f0);--dim:light-dark(#4a6268,#9db8bc);--line:light-dark(#cfdcdd,#26444b);
+--hav:light-dark(#0b5563,#07323b);--land:light-dark(#dfe3d2,#34504f);--landink:light-dark(#4b5a4c,#b9cbc3);--pahav:#eef7f6;--dov:#9cc3c7;--gul:#ffc928;--rod:#ff5a3c;--stapel:light-dark(#b9cdd0,#36575e);--natt:light-dark(#eaf0f0,#0e2a30);--ja:light-dark(#0b6b57,#6fd6ba);--nej:light-dark(#b3341d,#ff9a84)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:32px}h3{font-size:24px}p{margin:0}a{color:inherit}
+.in{max-width:1240px;margin:auto;padding-inline:16px}
+button,.knapp{font:600 16px Barlow,Arial,sans-serif;min-height:44px;border-radius:5px;border:0;padding:0 16px;cursor:pointer}
+:focus-visible{outline:3px solid var(--gul);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#topp{background:var(--hav);color:var(--pahav);padding-block:20px 26px}
+#topp h1{font-size:clamp(32px,5vw,52px);max-width:32ch;margin-top:2px}
+#ingress{margin-top:6px;color:var(--pahav);max-width:65ch}
+#exempel,#gammal{background:var(--gul);color:#10292f;padding:8px 0;font-weight:500}
+.duk{display:grid;gap:20px;margin-top:14px}
+#karta{display:block;width:100%;touch-action:manipulation}
+#karta g[data-i]{cursor:pointer}#karta text{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
+.panel{background:var(--bg);color:var(--ink);border-radius:8px;padding:18px;align-self:start}
+@media(min-width:940px){.duk{grid-template-columns:minmax(0,1fr) 350px;grid-template-rows:auto 1fr}.panel{grid-column:2;grid-row:1/3}}
+.kallor h2{font-size:22px}.kallor ul{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px 14px}
+.kallor li{border-top:2px solid var(--dov);padding-top:6px}.kallor li:last-child{border-color:var(--gul)}.kallor li *{display:block}
+.reglage{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 14px;align-items:center}
+#tid{font:600 24px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;min-width:9.2em}
+#spela{background:transparent;color:var(--pahav);box-shadow:inset 0 0 0 2px var(--dov);min-width:88px}
+#nasta,#spela{justify-self:start}#nasta{background:var(--gul);color:#10292f}#nasta:disabled{background:transparent;color:var(--dov);box-shadow:inset 0 0 0 1px var(--dov);cursor:default}
+.spar{position:relative;grid-column:1/-1}
+#band{display:flex;height:14px;border-radius:3px;overflow:hidden}#band i{flex:1}
+#reg{width:100%;height:44px;margin:-29px 0 0;display:block;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
+#reg::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:34px;border-radius:5px;background:#fff;border:3px solid #10292f}
+#reg::-moz-range-thumb{width:12px;height:30px;border-radius:5px;background:#fff;border:3px solid #10292f}
+#reg::-webkit-slider-runnable-track,#reg::-moz-range-track{background:none}
+#dagar{position:relative;height:20px;font-size:14px;margin-top:-2px}#dagar span{position:absolute;white-space:nowrap}
+@media(max-width:560px){.reglage{grid-template-columns:1fr 1fr}#tid{grid-column:1/-1}#nasta,#spela{justify-self:stretch}}
+</style>
+<div id="exempel" hidden><div class="in">Exempel med påhittat väder. Den riktiga kartan fylls med prognos när programmet körs.</div></div>
+<div id="gammal" hidden><div class="in"></div></div>
+<header id="topp"><div class="in">
+  <p>Surfvakt Skåne</p>
+  <h1 id="rubrik">Surfläget två dygn framåt</h1>
+  <p id="ingress"></p>
+  <div class="duk">
+    <div>
+      <svg id="karta" role="group" aria-label="Karta över Skåne med surfställen"></svg>
+      <div class="reglage">
+        <div id="tid" aria-live="polite"></div>
+        <button id="nasta">Nästa surfbara tid</button>
+        <button id="spela">Spela</button>
+        <div class="spar"><div id="band" aria-hidden="true"></div><input id="reg" type="range" min="0" max="48" value="0" aria-label="Tid"><div id="dagar" aria-hidden="true"></div></div>
+      </div>
+    </div>
+    <section class="panel" id="panel" aria-label="Valt surfställe"></section>
+    <section class="kallor"><h2 id="kallrub">Vad källorna säger</h2><ul id="kall"></ul></section>
+  </div>
+</div></header>
+
+<style>
+#oversikt{padding-block:36px 30px}
+#oversikt>p{color:var(--dim);margin:6px 0 18px;max-width:70ch}
+.nyckel{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}.nyckel i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-inline-end:6px;vertical-align:-2px}
+.rad{display:grid;grid-template-columns:150px minmax(0,1fr) 190px;gap:4px 16px;align-items:end;border-top:1px solid var(--line);padding:9px 0}
+.rad button{background:none;color:inherit;text-align:start;padding:0;font:600 20px "Barlow Condensed","Arial Narrow",sans-serif}
+.rad[data-vald]{background:var(--natt);box-shadow:-10px 0 var(--natt),10px 0 var(--natt)}
+.staplar{display:flex;height:44px;align-items:end;cursor:pointer;position:relative}
+.staplar i{flex:1;height:100%;display:flex;align-items:end;border-inline-end:1px solid var(--bg)}.staplar b{width:100%;min-height:2px;background:var(--stapel)}
+.staplar .n{background:var(--natt)}.staplar .n1{background:var(--gul)}.staplar .n2{background:var(--rod)}.staplar .n .n1,.staplar .n .n2{opacity:.45}
+.staplar i{position:relative}.staplar i[data-nu]::after{content:'';position:absolute;inset:-3px -1px;border:2px solid var(--ink);border-radius:2px}
+.rad span{font-size:15px;align-self:center}
+@media(max-width:760px){.rad{grid-template-columns:minmax(0,1fr) auto}.staplar{grid-row:2;grid-column:1/-1}}
+</style>
+<main><section id="oversikt" class="in">
+  <h2>Alla ställen, timme för timme</h2>
+  <p>Stapelns höjd är våghöjden till havs. Tryck i en rad för att se tidpunkten på kartan.</p>
+  <div class="nyckel" style="margin-bottom:12px"><span><i style="background:var(--rod)"></i>Bra</span><span><i style="background:var(--gul)"></i>Surfbart</span><span><i style="background:var(--stapel)"></i>Uppfyller inte kraven</span><span><i style="background:var(--natt);box-shadow:inset 0 0 0 1px var(--line)"></i>Mörkt ute</span></div>
+  <div id="rader"></div>
+</section>
+
+<style>
+#krav{background:var(--natt);padding-block:34px 40px}
+#krav p{max-width:70ch;margin:8px 0 18px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:start;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}
+#krav .fot{font-size:14px;color:var(--dim);margin:18px 0 0}
+@media(max-width:600px){#krav thead{display:none}#krav tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}#krav td{display:grid;grid-template-columns:8em 1fr;border:0;padding:2px 0}#krav td::before{content:attr(data-l);color:var(--dim)}}
+</style>
+<section id="krav"><div class="in">
+  <h2>Vad som räknas som surfbart</h2>
+  <p id="kravtext"></p>
+  <table><thead><tr><th>Ställe<th>Vind från<th>Minst<th>Så länge<th>Vågor, surfbart<th>Vågor, bra<th>Att tänka på</tr></thead><tbody id="kravrader"></tbody></table>
+  <p class="fot">Kustlinjen är förenklad och duger inte för navigering. Våghöjden gäller öppet vatten en bit utanför stranden. Prognosen är medianen av de vädertjänster som svarade: <span id="kallor"></span>. <span id="skapad"></span> Bearbetade data från <a href="https://www.smhi.se/data">SMHI</a>, <a href="https://www.yr.no/">YR/MET Norway</a> och <a href="https://www.dmi.dk/friedata">DMI</a>, samt ECMWF och DWD via <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0).</p>
+</div></section></main>
+
+<style>
+#panel .st{display:inline-block;border-radius:4px;padding:2px 9px;font-weight:600;font-size:15px;margin:8px 0 10px}
+#panel dl{margin:0}#panel dl div{display:grid;grid-template-columns:22px 1fr auto;gap:2px 8px;border-top:1px solid var(--line);padding:8px 0}
+#panel dt{font-weight:500}#panel dd{margin:0;font-weight:600;text-align:end}#panel dd.k{grid-column:2/-1;text-align:start;font-weight:400;font-size:14px;color:var(--dim)}
+#panel .m{font-weight:700}.ja{color:var(--ja)}.nej{color:var(--nej)}
+#panel ul{list-style:none;padding:0;margin:6px 0 0}#panel li button{width:100%;text-align:start;background:var(--natt);color:var(--ink);margin-top:6px;padding:6px 12px;font-weight:500}
+#panel h4{margin:14px 0 0;font-size:16px}#panel .i{font-size:15px;margin-top:12px;color:var(--dim)}
+</style>
+<script id="data" type="application/json">__DATA__</script>
+<script>{
+const D=JSON.parse(document.getElementById('data').textContent),S=D.spots,$=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const N=S[0].timmar.length;
+const STR='N NNO NO ONO O OSO SO SSO S SSV SV VSV V VNV NV NNV'.split(' '),str=g=>STR[Math.round(((g%360)+360)%360/22.5)%16];
+const kom=(x,d=1)=>x==null?'–':x.toFixed(d).replace('.',',');
+const F=o=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Stockholm',...o});
+const fDag=F({weekday:'long',day:'numeric',month:'long'}),fKort=F({weekday:'short',day:'numeric',month:'numeric'}),fVd=F({weekday:'long'}),fH=F({hour:'2-digit',hourCycle:'h23'}),fKl=F({hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const d8=t=>new Date(t*1000),hh=t=>fH.format(d8(t)).replace(/\D/g,'');
+const cx=document.createElement('canvas').getContext('2d'),bredd=(t,f,w)=>{cx.font=`${w} ${f}px "Barlow Condensed","Arial Narrow",Arial,sans-serif`;return cx.measureText(t).width};
+const T=(s,i)=>{const a=s.timmar[Math.min(i,s.timmar.length-1)];return{t:a[0],v:a[1],r:a[2],by:a[3],h:a[4],hr:a[5],p:a[6],dag:a[7],n:a[8],fas:a[9],bl:a[10],rent:a[11],temp:a[12],k:a[13]}};
+const iSekt=(g,[a,b])=>{g=(g+360)%360;return a<=b?g>=a&&g<=b:g>=a||g<=b};
+const LAGE=['Går inte nu','Surfbart','Bra'],FARG=['var(--dov)','var(--gul)','var(--rod)'],INK=['#10292f','#10292f','#10292f'];
+const alla=S.flatMap((s,j)=>s.fonster.map(f=>({...f,j}))).sort((a,b)=>a.start-b.start||b.niva-a.niva||(b.vag_max||0)-(a.vag_max||0));
+const idx=t=>Math.max(0,Math.min(N-1,Math.round((t-S[0].timmar[0][0])/3600)));
+const vag=f=>f.vag_max==null?'okänd våghöjd':kom(f.vag_min)==kom(f.vag_max)?kom(f.vag_max)+' m':kom(f.vag_min)+'–'+kom(f.vag_max)+' m';
+let vald=alla.length?alla[0].j:0,tid=alla.length?idx(alla[0].bast):0;
+
+// Kustlinje, förenklad: [lat, lon]
+const SKANE=[[57.1,12.25],[56.9,12.49],[56.72,12.65],[56.655,12.76],[56.665,12.86],[56.60,12.93],[56.50,12.94],[56.445,12.90],[56.435,12.84],[56.47,12.71],[56.465,12.67],[56.425,12.62],[56.37,12.65],[56.325,12.72],[56.31,12.78],[56.285,12.84],[56.261,12.831],[56.232,12.78],[56.22,12.73],[56.225,12.69],[56.240,12.655],[56.262,12.600],[56.277,12.57],[56.295,12.52],[56.303,12.452],[56.292,12.465],[56.282,12.495],[56.243,12.535],[56.20,12.545],[56.145,12.575],[56.10,12.62],[56.045,12.69],[55.995,12.74],[55.93,12.785],[55.87,12.825],[55.845,12.88],[55.80,12.92],[55.755,12.90],[55.73,12.98],[55.70,13.03],[55.65,13.06],[55.615,13.0],[55.585,12.91],[55.52,12.89],[55.49,12.92],[55.43,12.945],[55.425,12.90],[55.43,12.84],[55.40,12.82],[55.383,12.815],[55.390,12.88],[55.403,12.975],[55.385,13.05],[55.37,13.155],[55.35,13.28],[55.337,13.36],[55.355,13.47],[55.39,13.60],[55.417,13.637],[55.427,13.72],[55.425,13.82],[55.425,13.93],[55.405,14.0],[55.383,14.065],[55.385,14.125],[55.383,14.195],[55.42,14.225],[55.46,14.275],[55.488,14.315],[55.515,14.35],[55.557,14.357],[55.59,14.325],[55.617,14.297],[55.645,14.273],[55.66,14.285],[55.685,14.235],[55.701,14.205],[55.74,14.195],[55.81,14.21],[55.87,14.24],[55.92,14.31],[55.96,14.40],[56.01,14.47],[56.03,14.56],[56.0,14.69],[56.01,14.76],[56.06,14.72],[56.13,14.75],[56.165,14.86],[56.18,15.1],[56.16,15.35],[56.09,15.6],[57.1,15.9]];
+const DK=[[56.9,9],[56.0,9],[55.0,9],[55.0,11.9],[55.13,12.18],[55.30,12.45],[55.40,12.32],[55.46,12.19],[55.55,12.23],[55.60,12.38],[55.59,12.50],[55.555,12.59],[55.59,12.675],[55.635,12.68],[55.70,12.60],[55.77,12.60],[55.88,12.55],[55.97,12.545],[56.035,12.62],[56.09,12.47],[56.125,12.31],[56.09,12.10],[56.05,12.0],[55.95,11.85],[55.98,11.7],[56.02,11.3]];
+let P;
+const mjuk=pt=>{const n=pt.length,q=i=>pt[Math.max(0,Math.min(n-1,i))];let d='M'+q(0);for(let i=0;i<n-1;i++){const a=q(i-1),b=q(i),c=q(i+1),e=q(i+2),k=.13;d+='C'+[b[0]+(c[0]-a[0])*k,b[1]+(c[1]-a[1])*k,c[0]-(e[0]-b[0])*k,c[1]-(e[1]-b[1])*k,c[0],c[1]].map(x=>x.toFixed(1))}return d+'Z'};
+const GRUPP={nv:['klitterhus','skaret','molle'],ost:['vitemolla','knabackshusen','vik','gislovshammar'],syd:['kampinge','kaseberga','loderup']};
+
+function karta(){
+  const W=$('karta').clientWidth||700,sm=W<560,L=sm?{v:11.95,o:15.6,s:54.93,n:56.8}:{v:11.4,o:15.6,s:54.98,n:56.62},k=W/((L.o-L.v)*Math.cos(55.85*Math.PI/180)),H=Math.round((L.n-L.s)*k),fs=sm?14:18,fz=sm?13:16;
+  P=(la,lo)=>[(lo-L.v)*Math.cos(55.85*Math.PI/180)*k,(L.n-la)*k];
+  const pt=a=>a.map(p=>P(...p)),et={};
+  const steg=sm?30:W<700?50:60;
+  GRUPP.nv.forEach((id,i)=>et[id]=[sm?4:W*.03,(sm?18:H*.09)+i*steg,0]);
+  GRUPP.ost.forEach((id,i)=>et[id]=[W*(sm?.70:.80),H*(sm?.46:.38)+i*steg,2]);
+  const sx=sm?[.24,.52,.80]:[.30,.57,.80];
+  GRUPP.syd.forEach((id,i)=>et[id]=[W*sx[i],H*.93,1]);
+  let h=`<path d="${mjuk(pt(DK))}" fill="var(--land)" opacity=".55"/><path d="${mjuk(pt(SKANE))}" fill="var(--land)"/>`;
+  const ort=(la,lo,t,s=sm?13:17)=>{const[x,y]=P(la,lo);return`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" fill="var(--landink)" font-weight="500">${t}</text>`};
+  h+=ort(55.93,13.55,'Skåne',sm?22:34)+(sm?'':ort(55.585,13.17,'Malmö')+ort(56.03,12.86,'Helsingborg')+ort(55.47,13.87,'Ystad')+ort(56.0,14.17,'Kristianstad')+ort(55.68,12.0,'Danmark'));
+  const vs=S[vald],vx=P(vs.lat,vs.lon),R=sm?44:74,a=vs.vind[0],b=vs.vind[1]<a?vs.vind[1]+360:vs.vind[1],pol=(g,r)=>[vx[0]+r*Math.sin(g*Math.PI/180),vx[1]-r*Math.cos(g*Math.PI/180)];
+  h+=`<path d="M${vx}L${pol(a,R)}A${R} ${R} 0 ${b-a>180?1:0} 1 ${pol(b,R)}Z" fill="#fff" opacity=".28"/>`;
+  let pil='';
+  S.forEach((s,i)=>{const x=T(s,tid),[px,py]=P(s.lat,s.lon),e=et[s.id]||[px+20,py,0],m=e[2],c=FARG[x.n],on=i==vald,ty=e[1],t2=`${str(x.r)} ${Math.round(x.v)} m/s, ${kom(x.h)} m`,w=Math.ceil(Math.max(bredd(s.namn,fs,700),sm?0:bredd(t2,fz,500)))+12,bx=Math.max(2,Math.min(W-w-2,m==1?e[0]-w/2:e[0])),tx=bx+6,lx=m==1?bx+w/2:m==2?bx:bx+w,ly=m==1?ty-fs:ty-2;
+    h+=`<g data-i="${i}" tabindex="0" role="button" aria-label="${esc(s.namn)}, ${LAGE[x.n]}, ${str(x.r)} ${Math.round(x.v)} meter per sekund, vågor ${kom(x.h)} meter"><line x1="${px}" y1="${py}" x2="${lx}" y2="${ly}" stroke="${x.n?c:'var(--dov)'}" stroke-width="${on?2:1}" opacity="${x.n||on?1:.6}"/>`;
+    h+=`<rect x="${bx}" y="${ty-fs}" width="${w}" height="${sm?fs+7:fs+fz+8}" rx="4" fill="${x.n?c:'var(--hav)'}" ${on?`stroke="#fff" stroke-width="2"`:''}/>`;
+    const ink=x.n?'#10292f':'var(--pahav)';
+    h+=`<text x="${tx}" y="${ty}" font-size="${fs}" font-weight="700" fill="${ink}">${esc(s.namn)}</text>${sm?'':`<text x="${tx}" y="${ty+fz+1}" font-size="${fz}" font-weight="500" fill="${ink}">${t2}</text>`}`;
+    h+=`<circle cx="${px}" cy="${py}" r="${on?(sm?6:9):(sm?4.5:7)}" fill="${c}" stroke="#10292f" stroke-width="1.5"/></g>`});
+  // vindpil vid valt ställe: pekar dit vinden blåser
+  const x=T(vs,tid),p1=pol(x.r,R*1.08),p2=pol(x.r,sm?13:18),vi=x.r*Math.PI/180,sp=(d)=>[p2[0]+(sm?9:13)*Math.sin(vi+d),p2[1]-(sm?9:13)*Math.cos(vi+d)];
+  h+=`<g pointer-events="none" stroke="#fff" stroke-width="${sm?3:4}" fill="none" stroke-linecap="round" stroke-linejoin="round" style="paint-order:stroke;filter:drop-shadow(0 0 1.5px #10292f) drop-shadow(0 0 1px #10292f)"><path d="M${p1}L${p2}M${sp(.6)}L${p2}L${sp(-.6)}"/></g>`;
+  const f=document.activeElement?.closest?.('#karta g[data-i]')?.dataset.i;
+  const K=$('karta');K.setAttribute('viewBox',`0 0 ${W} ${H}`);K.style.height=H+'px';K.innerHTML=h;
+  if(f!=null)K.querySelector(`g[data-i="${f}"]`)?.focus({preventScroll:true});
+}
+function panel(){
+  const s=S[vald],x=T(s,tid),tol=D.allmant.vind_tolerans,vOk=iSekt(x.r,s.vind),sOk=x.v>=s.min_vind-tol,ef=x.fas=='efter';
+  const rad=(ok,n,v,k,m)=>`<div><span class="m ${ok?'ja':'nej'}" role="img" aria-label="${ok?'uppfyllt':'ej uppfyllt'}">${m||(ok?'✓':'✗')}</span><dt>${n}</dt><dd>${v}</dd><dd class="k">${k}</dd></div>`;
+  const rO=x.hr==null||iSekt(x.hr,s.vag),hO=x.h!=null&&x.h>=s.min_vag,pO=x.p==null||x.p>=s.min_period;
+  let t=`<h3>${esc(s.namn)}</h3><span class="st" style="background:${FARG[x.n]};color:${INK[x.n]}">${LAGE[x.n]}${x.n&&!x.dag?', men mörkt':''}</span><dl>`;
+  t+=rad(vOk||ef,'Vindriktning',str(x.r),`Ska vara ${str(s.vind[0])}–${str(s.vind[1])}${ef&&!vOk?'. Har vridit, vågorna ligger kvar':''}`);
+  t+=rad(sOk||ef,'Vindstyrka',`${Math.round(x.v)} m/s`,`Minst ${s.min_vind} m/s. Byar ${Math.round(x.by)} m/s${ef&&!sOk?'. Har mojnat, vågorna ligger kvar':''}`);
+  t+=rad(!!x.fas,'Uppbyggnad',ef?'Klar':x.bl+' tim',`Pålandsvinden ska ha legat på i minst ${s.min_timmar} timmar`);
+  t+=rad(hO,'Våghöjd',x.h==null?'Saknas':kom(x.h)+' m',`Surfbart från ${kom(s.min_vag)} m, bra från ${kom(s.bra_vag)} m`);
+  t+=rad(rO&&pO,'Vågor',`${x.hr==null?'–':str(x.hr)}${x.p==null?'':', '+kom(x.p)+' s'}`,`Från ${str(s.vag[0])}–${str(s.vag[1])}, period minst ${kom(s.min_period)} s`);
+  t+=`</dl>`;
+  t+=s.fonster.length?`<h4>Tider att åka</h4><ul>${s.fonster.map(f=>`<li><button data-t="${idx(f.bast)}">${esc(fKort.format(d8(f.start)))} kl ${hh(f.start)}–${hh(f.slut)}, ${vag(f)}${f.varning.length?`<br><small>${esc(f.varning.join(', '))}</small>`:''}</button></li>`).join('')}</ul>`:`<h4>Ingen surfbar tid i dagsljus inom två dygn</h4>`;
+  t+=`<p class="i">${esc(s.info)} <a href="https://www.openstreetmap.org/?mlat=${+s.lat}&mlon=${+s.lon}#map=14/${+s.lat}/${+s.lon}">Visa på karta</a></p>`;
+  $('panel').innerHTML=t;
+  $('kall').innerHTML=D.kallor.map((n,i)=>{const q=x.k[i];return[n,q&&q[0]!=null&&q[1]!=null?`${str(q[1])} ${Math.round(q[0])} m/s`:'ingen vinddata',q&&q[2]!=null?kom(q[2])+' m':'ingen vågdata']}).concat([['Sammanvägt',`${str(x.r)} ${Math.round(x.v)} m/s`,x.h==null?'ingen vågdata':kom(x.h)+' m']]).map(a=>`<li><b>${esc(a[0])}</b><span>${a[1]}</span><span>${a[2]}</span></li>`).join('');
+  $('kallrub').textContent='Vad källorna säger om '+s.namn;
+}
+function rita(){
+  const t=S[0].timmar[tid][0];karta();panel();
+  $('tid').textContent=fKort.format(d8(t))+' kl '+hh(t);$('reg').value=tid;$('reg').setAttribute('aria-valuetext',fDag.format(d8(t))+' klockan '+hh(t));
+  document.querySelectorAll('.staplar').forEach((r,j)=>{r.querySelector('[data-nu]')?.removeAttribute('data-nu');r.children[tid].dataset.nu='';r.closest('.rad').toggleAttribute('data-vald',j==vald)});
+}
+// fasta delar
+$('exempel').hidden=!D.demo;
+const f0=alla[0];
+if(f0){$('rubrik').textContent=`${f0.namn} ${fVd.format(d8(f0.start))} ${hh(f0.start)}\u2060–\u2060${hh(f0.slut)}`;
+  const fler=[...new Set(alla.slice(1).filter(f=>f.j!=f0.j).map(f=>f.namn))];
+  $('ingress').textContent=`${f0.niva==2?'Bra':'Surfbart'}, vågor ${vag(f0)}.`+(fler.length?` Även ${fler.length>1?fler.slice(0,-1).join(', ')+' och '+fler.at(-1):fler[0]} inom två dygn.`:'')}
+else{$('rubrik').textContent='Inget surfbart inom två dygn';$('ingress').textContent='Du får ett mejl när prognosen ändras.'}
+$('band').innerHTML=S[0].timmar.map((_,i)=>{const b=Math.max(...S.map(s=>T(s,i).n)),dag=T(S[0],i).dag;return`<i style="background:${b?FARG[b]:dag?'#5f9aa3':'#2b6673'};${b&&!dag?'opacity:.45':''}"></i>`}).join('');
+$('reg').max=N-1;
+$('dagar').innerHTML=S[0].timmar.map((a,i)=>hh(a[0])=='00'&&i<N-6?`<span style="left:${i/N*100}%">${esc(fVd.format(d8(a[0])))}</span>`:'').join('')+(S[0].timmar.findIndex(a=>hh(a[0])=='00')>7?'<span style="left:0">nu</span>':'');
+const mx=Math.max(1.6,...S.flatMap(s=>s.timmar.map(a=>a[4]||0)));
+$('rader').innerHTML=S.map((s,j)=>`<div class="rad"><button data-j="${j}">${esc(s.namn)}</button><div class="staplar" data-j="${j}">${s.timmar.map((a,i)=>{const x=T(s,i);return`<i class="${x.dag?'':'n'}"><b class="${x.n?'n'+x.n:''}" style="height:${(x.h||0)/mx*100}%"></b></i>`}).join('')}</div><span>${s.fonster.length?s.fonster.map(f=>`${esc(fKort.format(d8(f.start)))} kl ${hh(f.start)}–${hh(f.slut)}`).join('<br>'):'Ingen surfbar tid'}</span></div>`).join('');
+const A=D.allmant;
+$('kravtext').textContent=`Alla krav ska vara uppfyllda samtidigt, i minst ${A.minst_fonster_timmar} timmar${A.bara_dagsljus?' och i dagsljus':''}. När vinden mojnar eller vrider räknas stället som surfbart i upp till ${A.efter_timmar} timmar, så länge vågorna håller höjden.`;
+$('kravrader').innerHTML=S.map(s=>`<tr><td data-l="Ställe"><b>${esc(s.namn)}</b><td data-l="Vind från">${str(s.vind[0])}–${str(s.vind[1])}<td data-l="Minst">${s.min_vind} m/s<td data-l="Så länge">${s.min_timmar} timmar<td data-l="Surfbart">${kom(s.min_vag)} m<td data-l="Bra">${kom(s.bra_vag)} m<td data-l="Tänk på">${esc(s.info)}</tr>`).join('');
+$('kallor').textContent=D.kallor.join(', ');
+$('skapad').textContent=D.demo?'':`Hämtad ${fKort.format(d8(D.skapad))} kl ${fKl.format(d8(D.skapad))}.`;
+const alder=(Date.now()/1000-D.skapad)/3600;
+if(!D.demo&&alder>9){$('gammal').hidden=false;$('gammal').firstElementChild.textContent=`Prognosen är ${Math.round(alder)} timmar gammal. Kontrollera att programmet körs.`}
+// händelser
+const valj=(j,i)=>{stopp();if(j!=null)vald=j;if(i!=null)tid=Math.max(0,Math.min(N-1,i));rita()};
+let ur=null;const stopp=()=>{clearInterval(ur);ur=null;$('spela').textContent='Spela'};
+$('reg').addEventListener('input',e=>valj(null,+e.target.value));
+$('spela').addEventListener('click',()=>{if(ur)return stopp();$('spela').textContent='Pausa';if(tid>=N-1)tid=-1;ur=setInterval(()=>{tid++;rita();if(tid>=N-1)stopp()},450)});
+$('nasta').disabled=!alla.length;
+$('nasta').addEventListener('click',()=>{const n=alla.map(f=>({j:f.j,i:idx(f.bast)})).sort((a,b)=>a.i-b.i||a.j-b.j),q=n.find(f=>f.i>tid||f.i==tid&&f.j>vald)||n[0];valj(q.j,q.i)});
+const kk=e=>{const g=e.target.closest('g[data-i]');if(g)valj(+g.dataset.i)};
+$('karta').addEventListener('click',kk);$('karta').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();kk(e)}});
+$('panel').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)valj(null,+b.dataset.t)});
+$('rader').addEventListener('click',e=>{const r=e.target.closest('.staplar'),b=e.target.closest('button');if(b)valj(+b.dataset.j);if(r){const q=r.getBoundingClientRect();valj(+r.dataset.j,Math.floor((e.clientX-q.left)/q.width*N))}});
+let br=0;const ro=new ResizeObserver(()=>{const w=$('karta').clientWidth;if(w!=br){br=w;karta()}});ro.observe($('karta'));
+rita();document.fonts?.ready.then(karta);
+}</script>
+</body></html>

@@ -1,1 +1,17 @@
-{"larmade": []}
+{
+ "manad": "2026-12",
+ "larmade": [
+  {
+   "spot": "kaseberga",
+   "start": 1798099200,
+   "slut": 1798117200,
+   "niva": 2
+  },
+  {
+   "spot": "loderup",
+   "start": 1798099200,
+   "slut": 1798113600,
+   "niva": 1
+  }
+ ]
+}

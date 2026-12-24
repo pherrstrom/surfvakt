@@ -8,16 +8,16 @@
    "niva": 1
   },
   {
-   "spot": "kaseberga",
-   "start": 1798099200,
-   "slut": 1798120800,
-   "niva": 2
-  },
-  {
    "spot": "loderup",
    "start": 1798099200,
    "slut": 1798117200,
    "niva": 1
+  },
+  {
+   "spot": "kaseberga",
+   "start": 1798099200,
+   "slut": 1798120800,
+   "niva": 2
   }
  ]
 }

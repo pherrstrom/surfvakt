@@ -3,21 +3,15 @@
  "larmade": [
   {
    "spot": "kaseberga",
-   "start": 1798099200,
-   "slut": 1798120800,
-   "niva": 2
-  },
-  {
-   "spot": "kaseberga",
    "start": 1798358400,
-   "slut": 1798376400,
+   "slut": 1798383600,
    "niva": 2
   },
   {
    "spot": "loderup",
    "start": 1798358400,
    "slut": 1798376400,
-   "niva": 1
+   "niva": 2
   }
  ]
 }

@@ -14,12 +14,6 @@
    "niva": 2
   },
   {
-   "spot": "skaret",
-   "start": 1798531200,
-   "slut": 1798545600,
-   "niva": 1
-  },
-  {
    "spot": "kaseberga",
    "start": 1798444800,
    "slut": 1798470000,
@@ -38,9 +32,15 @@
    "niva": 2
   },
   {
-   "spot": "klitterhus",
+   "spot": "skaret",
    "start": 1798531200,
    "slut": 1798552800,
+   "niva": 1
+  },
+  {
+   "spot": "klitterhus",
+   "start": 1798531200,
+   "slut": 1798556400,
    "niva": 1
   }
  ]

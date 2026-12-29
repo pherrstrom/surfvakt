@@ -20,6 +20,12 @@
    "niva": 2
   },
   {
+   "spot": "klitterhus",
+   "start": 1798531200,
+   "slut": 1798556400,
+   "niva": 1
+  },
+  {
    "spot": "kaseberga",
    "start": 1798617600,
    "slut": 1798642800,
@@ -27,7 +33,7 @@
   },
   {
    "spot": "loderup",
-   "start": 1798624800,
+   "start": 1798621200,
    "slut": 1798642800,
    "niva": 2
   },
@@ -36,12 +42,6 @@
    "start": 1798531200,
    "slut": 1798556400,
    "niva": 2
-  },
-  {
-   "spot": "klitterhus",
-   "start": 1798531200,
-   "slut": 1798556400,
-   "niva": 1
   }
  ]
 }

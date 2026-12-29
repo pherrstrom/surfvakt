@@ -20,15 +20,15 @@
    "niva": 2
   },
   {
-   "spot": "kaseberga",
-   "start": 1798617600,
-   "slut": 1798642800,
-   "niva": 2
-  },
-  {
    "spot": "molle",
    "start": 1798531200,
    "slut": 1798556400,
+   "niva": 2
+  },
+  {
+   "spot": "kaseberga",
+   "start": 1798617600,
+   "slut": 1798642800,
    "niva": 2
   }
  ]

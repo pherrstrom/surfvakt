@@ -8,18 +8,6 @@
    "niva": 2
   },
   {
-   "spot": "kaseberga",
-   "start": 1798790400,
-   "slut": 1798815600,
-   "niva": 2
-  },
-  {
-   "spot": "loderup",
-   "start": 1798790400,
-   "slut": 1798815600,
-   "niva": 2
-  },
-  {
    "spot": "vik",
    "start": 1798876800,
    "slut": 1798902000,
@@ -29,6 +17,18 @@
    "spot": "knabackshusen",
    "start": 1798876800,
    "slut": 1798902000,
+   "niva": 2
+  },
+  {
+   "spot": "kaseberga",
+   "start": 1798790400,
+   "slut": 1798815600,
+   "niva": 2
+  },
+  {
+   "spot": "loderup",
+   "start": 1798790400,
+   "slut": 1798815600,
    "niva": 2
   }
  ]

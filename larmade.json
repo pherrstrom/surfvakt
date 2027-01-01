@@ -2,6 +2,12 @@
  "manad": "2027-01",
  "larmade": [
   {
+   "spot": "kampinge",
+   "start": 1798790400,
+   "slut": 1798815600,
+   "niva": 2
+  },
+  {
    "spot": "kaseberga",
    "start": 1798790400,
    "slut": 1798815600,
@@ -9,12 +15,6 @@
   },
   {
    "spot": "loderup",
-   "start": 1798790400,
-   "slut": 1798815600,
-   "niva": 2
-  },
-  {
-   "spot": "kampinge",
    "start": 1798790400,
    "slut": 1798815600,
    "niva": 2
